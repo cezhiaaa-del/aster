@@ -1,12 +1,13 @@
 var AsterApi = (function () {
   function chat(messages) {
     var SET = AsterStore.SET;
-    var base = String(SET.base || "https://api.deepseek.com/v1").replace(/\/+$/, "");
+    var base = String(SET.base || "https://api.deepseek.com/v1").replace(/[^\x21-\x7E]/g, "").replace(/\/+$/, "");
+    var key = String(SET.key || "").replace(/[^\x21-\x7E]/g, "");
     return fetch(base + "/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": "Bearer " + SET.key
+        "Authorization": "Bearer " + key
       },
       body: JSON.stringify({
         model: SET.model || "deepseek-v4-pro",

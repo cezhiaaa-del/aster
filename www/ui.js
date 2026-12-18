@@ -250,7 +250,7 @@
     SET.me = $("fMe").value.trim();
     SET.he = $("fHe").value.trim() || "对方";
     SET.sys = $("fSys").value;
-    SET.key = $("fKey").value.trim();
+    SET.key = $("fKey").value.replace(/[^\x21-\x7E]/g, "");
     SET.base = $("fBase").value.trim() || "https://api.deepseek.com/v1";
     SET.model = $("fModel").value;
     AsterStore.saveSet();

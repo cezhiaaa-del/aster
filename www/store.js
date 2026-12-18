@@ -16,7 +16,10 @@ var AsterStore = (function () {
   function readSet() {
     try {
       var s = JSON.parse(localStorage.getItem(K_SET) || "{}");
-      return Object.assign({}, DEF, s || {});
+      var o = Object.assign({}, DEF, s || {});
+      o.key = String(o.key || "").replace(/[^\x21-\x7E]/g, "");
+      o.base = String(o.base || "").trim() || DEF.base;
+      return o;
     } catch (e) {
       return Object.assign({}, DEF);
     }
