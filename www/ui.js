@@ -379,8 +379,8 @@
       splash.classList.add("out");
       setTimeout(function () {
         if (splash.parentNode) splash.parentNode.removeChild(splash);
-      }, 520);
-    }, 1800);
+      }, 300);
+    }, 550);
   }
   /* 启动 */
   if (!SET.key && location.search.indexOf("demo") < 0) setTimeout(openSettings, 300);
