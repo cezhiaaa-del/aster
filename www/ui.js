@@ -1,6 +1,8 @@
 (function () {
   var SET = AsterStore.SET;
   var HIST = AsterStore.HIST;
+  var MEM = AsterStore.MEM;
+  var SUM = AsterStore.SUM;
 
   var $ = function (id) { return document.getElementById(id); };
   var cl = $("cl"), ta = $("ta"), sendBtn = $("send");
@@ -8,6 +10,9 @@
   var msgMenu = $("msgMenu");
   var busy = false;
   var longTimer = null, longStart = null, toastTimer = null;
+  var extractCount = 0;
+  var summarizing = false;
+  var MAX_RECENT = 20;
 
   function meName() { return (SET.me || "").trim() || "你"; }
   function heName() { return (SET.he || "").trim() || "对方"; }
@@ -130,7 +135,135 @@
   function sysPrompt() {
     var s = (SET.sys || "").trim();
     var id = "你叫" + heName() + "，对方叫" + meName() + "。";
-    return (s ? s + "\n\n" : "") + id;
+    var mem = memoryBlock();
+    var parts = [];
+    if (s) parts.push(s);
+    parts.push(id);
+    if (mem) parts.push(mem);
+    return parts.join("\n\n");
+  }
+
+  function memoryBlock() {
+    if (!MEM.length) return "";
+    var pinned = [], rest = [];
+    for (var i = 0; i < MEM.length; i++) {
+      (MEM[i].pinned ? pinned : rest).push(MEM[i]);
+    }
+    var ordered = pinned.concat(rest);
+    var lines = [], total = 0;
+    for (var j = 0; j < ordered.length && lines.length < 25; j++) {
+      var t = String(ordered[j].text || "").trim();
+      if (!t) continue;
+      if (total + t.length > 1500) break;
+      lines.push("- " + t);
+      total += t.length;
+    }
+    if (!lines.length) return "";
+    return "关于对方，你长期记得这些（自然地在合适时体现，不要机械复述）：\n" + lines.join("\n");
+  }
+
+  function maybeExtract() {
+    extractCount++;
+    if (extractCount < 4) return;
+    extractCount = 0;
+    extractMemories();
+  }
+
+  function extractMemories(cb) {
+    if (!SET.key) return;
+    var recent = HIST.slice(-8).map(function (m) {
+      return (m.role === "user" ? meName() : heName()) + "：" + m.content;
+    }).join("\n");
+    if (!recent.trim()) { if (cb) cb(0); return; }
+    var prompt = "你是记忆提炼助手。阅读对话，提取「对方（用户）」值得长期记住的信息：名字/身份/职业、喜好厌恶习惯、重要事件计划约定、对 AI 的要求等。只记长期有效的事实，忽略寒暄客套和一次性话题。没有则返回 []。严格只输出 JSON 数组（字符串项，最多 5 项，每项不超过 30 字），不要输出任何多余文字。\n\n对话：\n" + recent;
+    AsterApi.chat([
+      { role: "system", content: "你只输出 JSON 数组，不要解释。" },
+      { role: "user", content: prompt }
+    ]).then(function (res) {
+      var arr = parseMemArray(res.text);
+      var added = 0;
+      for (var i = 0; i < arr.length; i++) {
+        var t = String(arr[i] == null ? "" : arr[i]).trim().slice(0, 60);
+        if (!t || dupMem(t)) continue;
+        MEM.push({ id: "m" + Date.now() + Math.random().toString(36).slice(2, 6), text: t, ts: Date.now(), pinned: false });
+        added++;
+      }
+      if (added) { AsterStore.saveMem(); drawMem(); }
+      if (cb) cb(added);
+    }).catch(function () { if (cb) cb(0); });
+  }
+
+  function parseMemArray(text) {
+    try {
+      var j = JSON.parse(text);
+      if (Array.isArray(j)) return j;
+    } catch (e) {}
+    var m = String(text).match(/\[[\s\S]*\]/);
+    if (m) {
+      try {
+        var j2 = JSON.parse(m[0]);
+        if (Array.isArray(j2)) return j2;
+      } catch (e2) {}
+    }
+    return [];
+  }
+
+  function dupMem(t) {
+    function norm(x) { return String(x || "").replace(/[\s，。,.!！?？、；;：:]/g, "").toLowerCase(); }
+    var n = norm(t);
+    if (!n) return true;
+    for (var i = 0; i < MEM.length; i++) {
+      if (norm(MEM[i].text) === n) return true;
+    }
+    return false;
+  }
+
+  function drawMem() {
+    var list = $("memList");
+    var cnt = $("memCount");
+    if (cnt) cnt.textContent = String(MEM.length);
+    if (!list) return;
+    list.innerHTML = "";
+    if (!MEM.length) {
+      var e = document.createElement("div");
+      e.className = "memempty";
+      e.textContent = "还没有记忆。聊得多了，这里会自动记下关于你的事。";
+      list.appendChild(e);
+      return;
+    }
+    var ordered = MEM.slice().sort(function (a, b) {
+      return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
+    });
+    for (var i = 0; i < ordered.length; i++) list.appendChild(memRow(ordered[i]));
+  }
+
+  function memRow(m) {
+    var d = document.createElement("div");
+    d.className = "memitem";
+    var t = document.createElement("div");
+    t.className = "memtext";
+    t.textContent = m.text;
+    d.appendChild(t);
+    var pin = document.createElement("button");
+    pin.className = "mini pin" + (m.pinned ? " on" : "");
+    pin.textContent = m.pinned ? "已固定" : "固定";
+    pin.addEventListener("click", function () {
+      m.pinned = !m.pinned;
+      AsterStore.saveMem();
+      drawMem();
+    });
+    var del = document.createElement("button");
+    del.className = "mini ghost2";
+    del.textContent = "删除";
+    del.addEventListener("click", function () {
+      var idx = MEM.indexOf(m);
+      if (idx >= 0) MEM.splice(idx, 1);
+      AsterStore.saveMem();
+      drawMem();
+    });
+    d.appendChild(pin);
+    d.appendChild(del);
+    return d;
   }
 
   function syncSend() {
@@ -159,6 +292,54 @@
     requestAI();
   }
 
+  function buildMessages() {
+    var sysContent = sysPrompt();
+    var earlyCount = HIST.length - MAX_RECENT;
+    if (earlyCount > 0) {
+      sysContent += "\n\n（更早对话的摘要，供参考）：\n" + summaryText(earlyCount);
+    }
+    var arr = [{ role: "system", content: sysContent }];
+    for (var i = Math.max(0, earlyCount); i < HIST.length; i++) {
+      arr.push({ role: HIST[i].role, content: HIST[i].content });
+    }
+    return arr;
+  }
+
+  function summaryText(earlyCount) {
+    var parts = [];
+    if (SUM.text) parts.push(SUM.text);
+    var start = Math.max(SUM.upto || 0, earlyCount - 20);
+    for (var i = start; i < earlyCount; i++) {
+      var c = String(HIST[i].content || "").replace(/\s+/g, " ").slice(0, 40);
+      if (c) parts.push((HIST[i].role === "user" ? meName() : heName()) + "：" + c);
+    }
+    return parts.join("\n") || "（暂无）";
+  }
+
+  function maybeSummarize() {
+    if (summarizing) return;
+    var earlyCount = HIST.length - MAX_RECENT;
+    if (earlyCount <= 0 || (SUM.upto || 0) >= earlyCount) return;
+    summarizing = true;
+    var start = SUM.upto || 0;
+    var newPart = HIST.slice(start, earlyCount).map(function (m) {
+      return (m.role === "user" ? meName() : heName()) + "：" + m.content;
+    }).join("\n");
+    if (!newPart.trim()) return;
+    var prompt = "你已有旧摘要：\n" + (SUM.text || "（无）") + "\n\n结合下面的新对话，输出更新后的完整中文摘要（保留事实、约定、关键信息，省略寒暄，120 字以内）：\n\n" + newPart;
+    AsterApi.chat([
+      { role: "system", content: "你是对话摘要助手，只输出摘要正文。" },
+      { role: "user", content: prompt }
+    ]).then(function (res) {
+      summarizing = false;
+      var t = String(res.text || "").trim().slice(0, 500);
+      if (!t) return;
+      SUM.text = t;
+      SUM.upto = earlyCount;
+      AsterStore.saveSum();
+    }).catch(function () { summarizing = false; });
+  }
+
   function requestAI() {
     busy = true;
     syncSend();
@@ -168,9 +349,7 @@
     sr.el.id = "streamRow";
     sr.bubble.innerHTML = "<span class=\"typing\"><b></b><b></b><b></b></span>";
 
-    var msgs = [{ role: "system", content: sysPrompt() }].concat(HIST.map(function (x) {
-      return { role: x.role, content: x.content };
-    }));
+    var msgs = buildMessages();
 
     var started = false;
     function onDelta(piece, full) {
@@ -200,6 +379,8 @@
       AsterStore.saveHist();
       appendMsg(m);
       syncSend();
+      maybeExtract();
+      maybeSummarize();
     }).catch(fail);
   }
 
@@ -393,22 +574,24 @@
     var opt = sel.options[sel.selectedIndex];
     $("sumModel").textContent = opt ? opt.text : "";
     $("sumView").textContent = "模型与 Token：" + (SET.showMeta !== false ? "开" : "关");
+    $("sumMem").textContent = MEM.length ? MEM.length + " 条" : "无";
   }
 
-  var PANE_TITLE = { Root: "设置", Me: "我的资料", He: "角色", Model: "模型与接口", View: "显示", Voice: "语音" };
+  var PANE_TITLE = { Root: "设置", Me: "我的资料", He: "角色", Model: "模型与接口", View: "显示", Mem: "记忆库", Voice: "语音" };
   var curPane = "Root";
 
   function showPane(name) {
     curPane = name;
-    ["Root", "Me", "He", "Model", "View", "Voice"].forEach(function (n) {
+    ["Root", "Me", "He", "Model", "View", "Mem", "Voice"].forEach(function (n) {
       $("pane" + n).classList.toggle("hidden", n !== name);
     });
     $("setTitle").textContent = PANE_TITLE[name] || "设置";
     $("backSet").textContent = name === "Root" ? "‹ 关闭" : "‹ 设置";
-    $("saveSet").classList.toggle("hidden", name === "Root" || name === "Voice");
+    $("saveSet").classList.toggle("hidden", name === "Root" || name === "Voice" || name === "Mem");
     $("clearHist").classList.toggle("hidden", name !== "Root");
-    $("setBar").classList.toggle("hidden", name === "Voice");
+    $("setBar").classList.toggle("hidden", name === "Voice" || name === "Mem");
     refreshSums();
+    if (name === "Mem") drawMem();
     $("setBody").scrollTop = 0;
   }
 
@@ -471,6 +654,28 @@
   });
   $("delMe").addEventListener("click", function () { SET.avMe = ""; AsterStore.saveSet(); refreshPv(); draw(); });
   $("delHe").addEventListener("click", function () { SET.avHe = ""; AsterStore.saveSet(); refreshPv(); draw(); });
+
+  $("addMem").addEventListener("click", function () {
+    var inp = $("fMem");
+    var t = inp.value.trim();
+    if (!t) return;
+    if (dupMem(t)) { toast("已经有类似的记忆了"); return; }
+    MEM.push({ id: "m" + Date.now() + Math.random().toString(36).slice(2, 6), text: t.slice(0, 60), ts: Date.now(), pinned: false });
+    AsterStore.saveMem();
+    inp.value = "";
+    drawMem();
+    refreshSums();
+    toast("已添加记忆");
+  });
+  $("extractMem").addEventListener("click", function () {
+    if (!SET.key) { toast("请先在「模型与接口」里填 API Key"); return; }
+    if (busy) { toast("正在回复中，稍后再试"); return; }
+    if (HIST.length < 2) { toast("对话太少，再聊几句吧"); return; }
+    toast("正在从最近对话提取…");
+    extractMemories(function (added) {
+      toast(added > 0 ? "新增 " + added + " 条记忆" : "没有发现新记忆");
+    });
+  });
 
   fitViewport();
   /* 开屏动画 */

@@ -373,3 +373,14 @@ textarea,input{ -webkit-user-select:text;user-select:text;-webkit-touch-callout:
   z-index:70;max-width:80vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* 记忆库 */
+.memadd{display:flex;gap:8px;align-items:center}
+.memadd input{flex:1;min-width:0;border:0;border-bottom:1px solid var(--line);background:transparent;font:inherit;font-size:14px;color:var(--ink);padding:8px 2px;outline:none}
+.memadd input:focus{border-color:var(--gold)}
+.memadd input::placeholder{color:var(--ink-3)}
+#extractMem{margin-bottom:4px}
+.memitem{display:flex;align-items:center;gap:8px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.memtext{flex:1;min-width:0;font-size:14px;color:var(--ink);line-height:1.5;word-break:break-word}
+.memitem .pin.on{color:var(--gold);border-color:var(--gold)}
+.memempty{margin-top:10px;padding:14px 16px;border-radius:12px;background:var(--glass);border:1px solid var(--line-hi);color:var(--ink-3);font-size:13px;line-height:1.7}

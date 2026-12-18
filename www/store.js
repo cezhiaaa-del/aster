@@ -1,6 +1,8 @@
 var AsterStore = (function () {
   var K_SET = "aster.set";
   var K_HIST = "aster.hist";
+  var K_MEM = "aster.mem";
+  var K_SUM = "aster.sum";
   var DEF = {
     me: "",
     he: "对方",
@@ -32,9 +34,27 @@ var AsterStore = (function () {
       return [];
     }
   }
+  function readMem() {
+    try {
+      var m = JSON.parse(localStorage.getItem(K_MEM) || "[]");
+      return Array.isArray(m) ? m : [];
+    } catch (e) {
+      return [];
+    }
+  }
+  function readSum() {
+    try {
+      var s = JSON.parse(localStorage.getItem(K_SUM) || "{}");
+      return (s && typeof s.text === "string") ? s : { text: "", upto: 0 };
+    } catch (e) {
+      return { text: "", upto: 0 };
+    }
+  }
 
   var SET = readSet();
   var HIST = readHist();
+  var MEM = readMem();
+  var SUM = readSum();
 
   function saveSet() {
     try { localStorage.setItem(K_SET, JSON.stringify(SET)); } catch (e) {}
@@ -42,10 +62,19 @@ var AsterStore = (function () {
   function saveHist() {
     try { localStorage.setItem(K_HIST, JSON.stringify(HIST)); } catch (e) {}
   }
+  function saveMem() {
+    try { localStorage.setItem(K_MEM, JSON.stringify(MEM)); } catch (e) {}
+  }
+  function saveSum() {
+    try { localStorage.setItem(K_SUM, JSON.stringify(SUM)); } catch (e) {}
+  }
   function clearHist() {
     HIST.length = 0;
+    SUM.text = "";
+    SUM.upto = 0;
     saveHist();
+    saveSum();
   }
 
-  return { SET: SET, HIST: HIST, saveSet: saveSet, saveHist: saveHist, clearHist: clearHist };
+  return { SET: SET, HIST: HIST, MEM: MEM, SUM: SUM, saveSet: saveSet, saveHist: saveHist, saveMem: saveMem, saveSum: saveSum, clearHist: clearHist };
 })();

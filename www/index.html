@@ -78,6 +78,11 @@
           <span class="iv" id="sumView"></span>
           <span class="ch">›</span>
         </button>
+        <button class="item" data-go="Mem">
+          <span class="it">记忆库</span>
+          <span class="iv" id="sumMem"></span>
+          <span class="ch">›</span>
+        </button>
       </div>
       <div class="grp">扩展</div>
       <div class="list">
@@ -149,6 +154,19 @@
           <i></i>
         </label>
       </div>
+    </div>
+
+    <div class="pane hidden" id="paneMem">
+      <div class="field">
+        <span class="lb">手动添加记忆</span>
+        <div class="memadd">
+          <input id="fMem" placeholder="比如：我叫小明，喜欢猫">
+          <button class="mini" id="addMem">添加</button>
+        </div>
+      </div>
+      <button class="mini" id="extractMem">从最近对话提取记忆</button>
+      <div class="grp">已记住 <span id="memCount">0</span> 条</div>
+      <div id="memList"></div>
     </div>
 
     <div class="pane hidden" id="paneVoice">
