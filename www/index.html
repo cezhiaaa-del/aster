@@ -39,63 +39,120 @@
 
 <section id="settings" class="sheet hidden">
   <header class="top sheet-top">
-    <button class="back" id="closeSet">‹ 返回</button>
-    <h2>设置</h2>
+    <button class="back" id="backSet">‹ 返回</button>
+    <h2 id="setTitle">设置</h2>
     <span class="sp"></span>
   </header>
-  <div class="sz">
-    <div class="field">
-      <span class="lb">你的显示名</span>
-      <input id="fMe" placeholder="你">
-    </div>
-    <div class="field">
-      <span class="lb">你的头像</span>
-      <div class="avrow">
-        <div class="avpv" id="pvMe"></div>
-        <button class="mini" id="pickMe">选择图片</button>
-        <button class="mini ghost2" id="delMe">清除</button>
+  <div class="sz" id="setBody">
+
+    <div class="pane" id="paneRoot">
+      <div class="grp">人物</div>
+      <div class="list">
+        <button class="item" data-go="Me">
+          <span class="it">我的资料</span>
+          <span class="iv" id="sumMe"></span>
+          <span class="ch">›</span>
+        </button>
+        <button class="item" data-go="He">
+          <span class="it">角色</span>
+          <span class="iv" id="sumHe"></span>
+          <span class="ch">›</span>
+        </button>
+      </div>
+      <div class="grp">对话</div>
+      <div class="list">
+        <button class="item" data-go="Model">
+          <span class="it">模型与接口</span>
+          <span class="iv" id="sumModel"></span>
+          <span class="ch">›</span>
+        </button>
+        <button class="item" data-go="View">
+          <span class="it">显示</span>
+          <span class="iv" id="sumView"></span>
+          <span class="ch">›</span>
+        </button>
+      </div>
+      <div class="grp">扩展</div>
+      <div class="list">
+        <button class="item" data-go="Voice">
+          <span class="it">语音</span>
+          <span class="iv">未开放</span>
+          <span class="ch">›</span>
+        </button>
       </div>
     </div>
-    <div class="field">
-      <span class="lb">角色的显示名</span>
-      <input id="fHe" placeholder="对方">
-    </div>
-    <div class="field">
-      <span class="lb">角色的头像</span>
-      <div class="avrow">
-        <div class="avpv" id="pvHe"></div>
-        <button class="mini" id="pickHe">选择图片</button>
-        <button class="mini ghost2" id="delHe">清除</button>
+
+    <div class="pane hidden" id="paneMe">
+      <div class="field">
+        <span class="lb">你的显示名</span>
+        <input id="fMe" placeholder="你">
+      </div>
+      <div class="field">
+        <span class="lb">你的头像</span>
+        <div class="avrow">
+          <div class="avpv" id="pvMe"></div>
+          <button class="mini" id="pickMe">选择图片</button>
+          <button class="mini ghost2" id="delMe">清除</button>
+        </div>
       </div>
     </div>
-    <div class="field">
-      <span class="lb">角色设定</span>
-      <textarea id="fSys" rows="4" placeholder="写一点 TA 的性格和说话方式…"></textarea>
+
+    <div class="pane hidden" id="paneHe">
+      <div class="field">
+        <span class="lb">角色的显示名</span>
+        <input id="fHe" placeholder="对方">
+      </div>
+      <div class="field">
+        <span class="lb">角色的头像</span>
+        <div class="avrow">
+          <div class="avpv" id="pvHe"></div>
+          <button class="mini" id="pickHe">选择图片</button>
+          <button class="mini ghost2" id="delHe">清除</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="lb">角色设定</span>
+        <textarea id="fSys" rows="6" placeholder="写一点 TA 的性格和说话方式…"></textarea>
+      </div>
     </div>
-    <div class="field">
-      <span class="lb">模型</span>
-      <select id="fModel">
-        <option value="deepseek-v4-pro">DeepSeek V4 Pro</option>
-        <option value="deepseek-flash">DeepSeek Flash</option>
-      </select>
+
+    <div class="pane hidden" id="paneModel">
+      <div class="field">
+        <span class="lb">模型</span>
+        <select id="fModel">
+          <option value="deepseek-v4-pro">DeepSeek V4 Pro</option>
+          <option value="deepseek-flash">DeepSeek Flash</option>
+        </select>
+      </div>
+      <div class="field">
+        <span class="lb">API Key</span>
+        <input id="fKey" type="password" placeholder="sk-…" autocomplete="off">
+      </div>
+      <div class="field">
+        <span class="lb">接口地址</span>
+        <input id="fBase" placeholder="https://api.deepseek.com/v1">
+      </div>
     </div>
-    <div class="field swfield">
-      <span class="lb">气泡下显示模型与 Token</span>
-      <label class="switch">
-        <input type="checkbox" id="fMeta">
-        <i></i>
-      </label>
+
+    <div class="pane hidden" id="paneView">
+      <div class="field swfield">
+        <span class="lb">气泡下显示模型与 Token</span>
+        <label class="switch">
+          <input type="checkbox" id="fMeta">
+          <i></i>
+        </label>
+      </div>
     </div>
-    <div class="field">
-      <span class="lb">API Key</span>
-      <input id="fKey" type="password" placeholder="sk-…" autocomplete="off">
+
+    <div class="pane hidden" id="paneVoice">
+      <div class="note">
+        <p>语音功能还没有加入。</p>
+        <p>以后这里会放语音服务的配置和地址。</p>
+      </div>
     </div>
-    <div class="field">
-      <span class="lb">接口地址</span>
-      <input id="fBase" placeholder="https://api.deepseek.com/v1">
-    </div>
+
   </div>
-  <div class="sbar">
+  <div class="sbar" id="setBar">
     <button class="ghost" id="clearHist">清空聊天</button>
     <button class="primary" id="saveSet">保存</button>
   </div>

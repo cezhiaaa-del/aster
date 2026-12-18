@@ -267,6 +267,32 @@
     showPv($("pvHe"), SET.avHe, heName());
   }
 
+  function refreshSums() {
+    $("sumMe").textContent = meName();
+    $("sumHe").textContent = heName();
+    var sel = $("fModel");
+    var opt = sel.options[sel.selectedIndex];
+    $("sumModel").textContent = opt ? opt.text : "";
+    $("sumView").textContent = "模型与 Token：" + (SET.showMeta !== false ? "开" : "关");
+  }
+
+  var PANE_TITLE = { Root: "设置", Me: "我的资料", He: "角色", Model: "模型与接口", View: "显示", Voice: "语音" };
+  var curPane = "Root";
+
+  function showPane(name) {
+    curPane = name;
+    ["Root", "Me", "He", "Model", "View", "Voice"].forEach(function (n) {
+      $("pane" + n).classList.toggle("hidden", n !== name);
+    });
+    $("setTitle").textContent = PANE_TITLE[name] || "设置";
+    $("backSet").textContent = name === "Root" ? "‹ 关闭" : "‹ 设置";
+    $("saveSet").classList.toggle("hidden", name === "Root" || name === "Voice");
+    $("clearHist").classList.toggle("hidden", name !== "Root");
+    $("setBar").classList.toggle("hidden", name === "Voice");
+    refreshSums();
+    $("setBody").scrollTop = 0;
+  }
+
   function openSettings() {
     $("fMe").value = SET.me || "";
     $("fHe").value = SET.he || "";
@@ -276,14 +302,22 @@
     $("fModel").value = SET.model || "deepseek-v4-pro";
     $("fMeta").checked = SET.showMeta !== false;
     refreshPv();
+    showPane("Root");
     settings.classList.remove("hidden");
   }
   function closeSettings() {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     settings.classList.add("hidden");
   }
 
   $("gear").addEventListener("click", openSettings);
-  $("closeSet").addEventListener("click", closeSettings);
+  $("backSet").addEventListener("click", function () {
+    if (curPane === "Root") closeSettings();
+    else showPane("Root");
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".item"), function (b) {
+    b.addEventListener("click", function () { showPane(b.getAttribute("data-go")); });
+  });
   $("saveSet").addEventListener("click", function () {
     SET.me = $("fMe").value.trim();
     SET.he = $("fHe").value.trim() || "对方";
@@ -292,16 +326,20 @@
     SET.base = $("fBase").value.trim() || "https://api.deepseek.com/v1";
     SET.model = $("fModel").value;
     AsterStore.saveSet();
-    closeSettings();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    refreshPv();
+    showPane("Root");
     draw();
   });
   $("fMeta").addEventListener("change", function () {
     SET.showMeta = this.checked;
     AsterStore.saveSet();
     draw();
+    refreshSums();
   });
 
   $("clearHist").addEventListener("click", function () {
+    if (!window.confirm("确定清空所有聊天记录吗？")) return;
     AsterStore.clearHist();
     draw();
   });

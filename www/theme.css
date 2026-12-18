@@ -283,3 +283,29 @@ textarea,input{ -webkit-user-select:text;user-select:text;-webkit-touch-callout:
 }
 .switch input:checked + i{background:rgba(163,138,92,.28);border-color:var(--gold)}
 .switch input:checked + i::after{transform:translateX(20px)}
+/* 设置列表 */
+.pane.hidden,#setBar.hidden,#saveSet.hidden,#clearHist.hidden{display:none}
+.grp{
+  font-size:10px;letter-spacing:.26em;color:var(--gold);
+  margin:22px 2px 8px;text-transform:uppercase;
+}
+.grp:first-child{margin-top:8px}
+.list{border-top:1px solid var(--line)}
+.item{
+  width:100%;display:flex;align-items:center;gap:8px;
+  background:none;border:0;border-bottom:1px solid var(--line);
+  padding:16px 2px;font:inherit;color:var(--ink);text-align:left;
+}
+.item .it{font-size:15px}
+.item .iv{
+  margin-left:auto;font-size:12px;color:var(--ink-3);
+  max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.item .ch{color:var(--gold);font-family:var(--serif);font-size:18px;line-height:1}
+.item:active{opacity:.6}
+.note{
+  margin-top:16px;padding:16px 18px;border-radius:14px;
+  background:var(--glass);border:1px solid var(--line-hi);
+  color:var(--ink-2);font-size:13px;line-height:1.8;
+}
+.note p{margin:0}
