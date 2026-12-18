@@ -69,7 +69,7 @@
     }
 
     d.appendChild(msg);
-    return d;
+    return { el: d, bubble: b };
   }
 
   function showEmpty() {
@@ -85,15 +85,17 @@
   function draw() {
     if (!HIST.length) { showEmpty(); return; }
     cl.innerHTML = "";
-    for (var i = 0; i < HIST.length; i++) cl.appendChild(row(HIST[i]));
+    for (var i = 0; i < HIST.length; i++) cl.appendChild(row(HIST[i]).el);
     cl.scrollTop = cl.scrollHeight;
   }
 
   function appendMsg(m) {
     var em = cl.querySelector(".empty");
     if (em) em.remove();
-    cl.appendChild(row(m));
+    var r = row(m);
+    cl.appendChild(r.el);
     cl.scrollTop = cl.scrollHeight;
+    return r;
   }
 
   function typingRow() {
@@ -147,35 +149,43 @@
     appendMsg(HIST[HIST.length - 1]);
     syncSend();
 
-    var tr0 = document.getElementById("typingRow");
-    if (tr0) tr0.remove();
-    cl.appendChild(typingRow());
-    cl.scrollTop = cl.scrollHeight;
+    var m = { role: "assistant", content: "", ts: Date.now() };
+    var sr = appendMsg(m);
+    sr.bubble.innerHTML = "<span class=\"typing\"><b></b><b></b><b></b></span>";
 
-    var msgs = [{ role: "system", content: sysPrompt() }].concat(HIST.map(function (m) {
-      return { role: m.role, content: m.content };
+    var msgs = [{ role: "system", content: sysPrompt() }].concat(HIST.map(function (x) {
+      return { role: x.role, content: x.content };
     }));
 
-    AsterApi.chat(msgs).then(function (res) {
-      finish(res.text, false, res);
-    }).catch(function (err) {
-      finish("（没能连上：" + (err && err.message ? err.message : String(err)) + "）", true);
-    });
-  }
+    var started = false;
+    function onDelta(piece, full) {
+      if (!started) { started = true; sr.bubble.innerHTML = ""; }
+      m.content = full;
+      sr.bubble.textContent = full;
+      if (cl.scrollHeight - cl.scrollTop - cl.clientHeight < 140) cl.scrollTop = cl.scrollHeight;
+    }
 
-  function finish(text, err, res) {
-    var tr = document.getElementById("typingRow");
-    if (tr) tr.remove();
-    busy = false;
-    var m = { role: "assistant", content: text, err: !!err, ts: Date.now() };
-    if (res) {
+    function fail(err) {
+      if (sr.el.parentNode) sr.el.remove();
+      busy = false;
+      var em = { role: "assistant", content: "（没能连上：" + (err && err.message ? err.message : String(err)) + "）", err: true, ts: Date.now() };
+      HIST.push(em);
+      AsterStore.saveHist();
+      appendMsg(em);
+      syncSend();
+    }
+
+    AsterApi.stream(msgs, { onDelta: onDelta }).then(function (res) {
+      if (sr.el.parentNode) sr.el.remove();
+      busy = false;
+      m.content = res.text;
       if (res.model) m.model = res.model;
       if (res.usage) m.usage = res.usage;
-    }
-    HIST.push(m);
-    AsterStore.saveHist();
-    appendMsg(m);
-    syncSend();
+      HIST.push(m);
+      AsterStore.saveHist();
+      appendMsg(m);
+      syncSend();
+    }).catch(fail);
   }
 
   sendBtn.addEventListener("pointerdown", function (e) { e.preventDefault(); });
