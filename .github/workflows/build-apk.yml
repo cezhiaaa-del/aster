@@ -18,6 +18,19 @@ jobs:
       - run: npm install
       - name: Add Android platform (first run only)
         run: '[ -d android ] || npx cap add android'
+      - name: Set resize soft input mode
+        run: |
+          python3 - <<'PY'
+          import re
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p, encoding='utf-8').read()
+          if 'windowSoftInputMode' in s:
+              s = re.sub(r'android:windowSoftInputMode="[^"]*"', 'android:windowSoftInputMode="adjustResize"', s)
+          else:
+              s = re.sub(r'<activity\b', '<activity\n                android:windowSoftInputMode="adjustResize"', s, count=1)
+          open(p, 'w', encoding='utf-8').write(s)
+          print('soft input mode = adjustResize')
+          PY
       - name: Bump version
         run: |
           CODE=$(date +%s)

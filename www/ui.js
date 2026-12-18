@@ -181,6 +181,9 @@
   sendBtn.addEventListener("pointerdown", function (e) { e.preventDefault(); });
   sendBtn.addEventListener("click", send);
   ta.addEventListener("input", grow);
+  ta.addEventListener("focus", function () {
+    setTimeout(function () { window.scrollTo(0, 0); cl.scrollTop = cl.scrollHeight; }, 300);
+  });
   ta.addEventListener("keydown", function (e) {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
@@ -206,19 +209,18 @@
     inp.onchange = function () {
       var f = inp.files && inp.files[0];
       if (!f) return;
-      var fr = new FileReader();
-      fr.onload = function () {
-        var img = new Image();
-        img.onload = function () {
-          var c = document.createElement("canvas");
-          var s = Math.min(img.width, img.height);
-          c.width = 160; c.height = 160;
-          c.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 160, 160);
-          cb(c.toDataURL("image/jpeg", 0.86));
-        };
-        img.src = fr.result;
+      var objUrl = URL.createObjectURL(f);
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement("canvas");
+        var s = Math.min(img.width, img.height);
+        c.width = 160; c.height = 160;
+        c.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 160, 160);
+        URL.revokeObjectURL(objUrl);
+        cb(c.toDataURL("image/jpeg", 0.86));
       };
-      fr.readAsDataURL(f);
+      img.onerror = function () { URL.revokeObjectURL(objUrl); };
+      img.src = objUrl;
     };
     inp.click();
   }

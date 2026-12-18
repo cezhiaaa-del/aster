@@ -41,7 +41,7 @@ textarea,input{ -webkit-user-select:text;user-select:text;-webkit-touch-callout:
 .bg::before{width:74vw;height:74vw;left:-24vw;top:-20vh;background:radial-gradient(circle at 35% 35%,#C4D7E3,transparent 70%)}
 .bg::after{width:64vw;height:64vw;right:-22vw;bottom:-10vh;background:radial-gradient(circle at 60% 40%,#E6D9BE,transparent 70%)}
 
-#app{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column}
+#app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
 
 /* 顶栏 */
 .top{
