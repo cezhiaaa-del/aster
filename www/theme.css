@@ -137,6 +137,8 @@ textarea,input{ -webkit-user-select:text;user-select:text;-webkit-touch-callout:
   border-radius:16px 4px 16px 16px;
   border-color:rgba(255,255,255,.85);
 }
+.bubbles{display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:100%}
+.row.u .bubbles{align-items:flex-end}
 .bubble.err{color:#8B4A45;border-color:rgba(139,74,69,.25)}
 
 .meta{

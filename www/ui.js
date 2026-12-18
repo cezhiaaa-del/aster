@@ -42,30 +42,98 @@
       p(d.getHours()) + ":" + p(d.getMinutes());
   }
 
+  /* 把一条回复切成多个气泡：先按换行分块，再按句末标点切句；代码块不拆 */
+  function splitBubbles(t) {
+    var src = String(t || "").replace(/\r/g, "").trim();
+    if (!src) return [];
+    var blocks = [];
+    var PH = "\u0001C";
+    src = src.replace(/```[\s\S]*?```/g, function (mm) {
+      blocks.push(mm);
+      return "\n" + PH + (blocks.length - 1) + "\u0001\n";
+    });
+    var lastOpen = src.lastIndexOf("```");
+    if (lastOpen >= 0) {
+      var tail = src.slice(lastOpen);
+      blocks.push(tail);
+      src = src.slice(0, lastOpen) + "\n" + PH + (blocks.length - 1) + "\u0001\n";
+    }
+    src = src.replace(/`[^`\n]+`/g, function (mm) { blocks.push(mm); return PH + (blocks.length - 1) + "\u0001"; });
+    src = src.replace(/\*\*[^*\n]+\*\*/g, function (mm) { blocks.push(mm); return PH + (blocks.length - 1) + "\u0001"; });
+    function restore(x) {
+      return String(x).replace(/\u0001C(\d+)\u0001/g, function (_, n) { return blocks[+n] || ""; });
+    }
+    function hasPh(x) { return /\u0001C\d+\u0001/.test(String(x)); }
+    function isPh(x) { return /^\s*\u0001C\d+\u0001\s*$/.test(String(x)); }
+    var out = [];
+    src.split(/\n+/).forEach(function (block) {
+      block = block.trim();
+      if (!block) return;
+      if (isPh(block)) { out.push(block); return; }
+      var m = block.match(/[^。！？!?…~～；;]+[。！？!?…~～；;]*/g);
+      (m || [block]).forEach(function (seg) { seg = String(seg).trim(); if (seg) out.push(seg); });
+    });
+    var out2 = [];
+    out.forEach(function (seg) {
+      if (hasPh(seg)) { out2.push(seg); return; }
+      var len = seg.length;
+      if (len <= 28) { out2.push(seg); return; }
+      var parts = seg.match(/[^，,]+[，,]?/g) || [seg];
+      var buf = "";
+      parts.forEach(function (pt) {
+        if (buf && (buf + pt).length > 36) { out2.push(buf); buf = pt; }
+        else buf += pt;
+      });
+      if (buf) out2.push(buf);
+    });
+    out = out2;
+    var res = [];
+    out.forEach(function (seg) {
+      if (isPh(seg)) { res.push(seg); return; }
+      var bare = seg.replace(/[\s，,。！？!?…~～；;、]/g, "");
+      if (res.length && bare.length <= 2 && !hasPh(res[res.length - 1])) res[res.length - 1] += seg;
+      else res.push(seg);
+    });
+    if (res.length > 6) {
+      var tailRes = [];
+      for (var ri = 6; ri < res.length; ri++) {
+        if (isPh(res[ri])) tailRes.push(res[ri]);
+        else res[5] = res[5] + "\n" + res[ri];
+      }
+      res = res.slice(0, 6).concat(tailRes);
+    }
+    return res.map(restore);
+  }
+  function fillBubbles(wrap, texts, err) {
+    wrap.innerHTML = "";
+    (texts || []).forEach(function (tx) {
+      var b = document.createElement("div");
+      b.className = "bubble" + (err ? " err" : "");
+      b.textContent = tx;
+      wrap.appendChild(b);
+    });
+  }
   function row(m) {
     var isUser = m.role === "user";
     var d = document.createElement("div");
     d.className = "row " + (isUser ? "u" : "a");
     var msg = document.createElement("div");
     msg.className = "msg";
-
     msg.appendChild(avatarEl(isUser ? "user" : "assistant"));
-
     var nm = document.createElement("div");
     nm.className = "nm";
     nm.textContent = isUser ? meName() : heName();
     msg.appendChild(nm);
-
     var tm = document.createElement("div");
     tm.className = "tm";
     tm.textContent = fmtTime(m.ts);
     if (tm.textContent) msg.appendChild(tm);
-
-    var b = document.createElement("div");
-    b.className = "bubble" + (m.err ? " err" : "");
-    b.textContent = m.content;
-    msg.appendChild(b);
-
+    var wrap = document.createElement("div");
+    wrap.className = "bubbles";
+    var segs = (!isUser && !m.err && SET.bubbleSplit !== false) ? splitBubbles(m.content) : [m.content];
+    if (!segs.length) segs = [""];
+    fillBubbles(wrap, segs, m.err);
+    msg.appendChild(wrap);
     if (!isUser && m.usage && SET.showMeta !== false) {
       var meta = document.createElement("div");
       meta.className = "meta";
@@ -78,11 +146,9 @@
       meta.textContent = parts.join(" · ");
       msg.appendChild(meta);
     }
-
     d.appendChild(msg);
-    return { el: d, bubble: b };
+    return { el: d, bubble: wrap.firstChild, wrap: wrap };
   }
-
   function showEmpty() {
     cl.innerHTML = "";
     var e = document.createElement("div");
@@ -629,19 +695,18 @@
     var m = { role: "assistant", content: "", ts: Date.now() };
     var sr = appendMsg(m);
     sr.el.id = "streamRow";
-    sr.bubble.innerHTML = "<span class=\"typing\"><b></b><b></b><b></b></span>";
-
+    sr.wrap.innerHTML = '<div class="bubble"><span class="typing"><b></b><b></b><b></b></span></div>';
     var msgs = buildMessages();
-
     var started = false;
     function onDelta(piece, full) {
-      if (!started) { started = true; sr.bubble.innerHTML = ""; }
+      if (!started) started = true;
       m.content = full;
-      sr.bubble.textContent = full;
+      var segs = SET.bubbleSplit !== false ? splitBubbles(full) : [full];
+      if (!segs.length) segs = [full];
+      fillBubbles(sr.wrap, segs, false);
       if (cl.scrollHeight - cl.scrollTop - cl.clientHeight < 140) cl.scrollTop = cl.scrollHeight;
     }
-
-    function fail(err) {
+function fail(err) {
       if (sr.el.parentNode) sr.el.remove();
       busy = false;
       var em = { role: "assistant", content: "（没能连上：" + (err && err.message ? err.message : String(err)) + "）", err: true, ts: Date.now() };
@@ -886,6 +951,7 @@
     $("fBase").value = SET.base || "";
     $("fModel").value = SET.model || "deepseek-v4-pro";
     $("fMeta").checked = SET.showMeta !== false;
+    if ($("fBubble")) $("fBubble").checked = SET.bubbleSplit !== false;
     refreshPv();
     showPane("Root");
     settings.classList.remove("hidden");
@@ -923,6 +989,11 @@
     refreshSums();
   });
 
+  if ($("fBubble")) $("fBubble").addEventListener("change", function () {
+    SET.bubbleSplit = this.checked;
+    AsterStore.saveSet();
+    draw();
+  });
   $("clearHist").addEventListener("click", function () {
     if (!window.confirm("确定清空所有聊天记录吗？")) return;
     AsterStore.clearHist();

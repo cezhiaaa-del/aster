@@ -1,7 +1,6 @@
 var AsterStore = (function () {
   var K_SET = "aster.set";
   var K_HIST = "aster.hist";
-  var K_MEM = "aster.mem";
   var K_SUM = "aster.sum";
   var DEF = {
     me: "",
@@ -9,6 +8,7 @@ var AsterStore = (function () {
     avMe: "",
     avHe: "",
     showMeta: true,
+    bubbleSplit: true,
     sys: "你说话温和、简洁，带一点旧书页般的安静气质。",
     key: "",
     model: "deepseek-v4-pro",
@@ -34,14 +34,6 @@ var AsterStore = (function () {
       return [];
     }
   }
-  function readMem() {
-    try {
-      var m = JSON.parse(localStorage.getItem(K_MEM) || "[]");
-      return Array.isArray(m) ? m : [];
-    } catch (e) {
-      return [];
-    }
-  }
   function readSum() {
     try {
       var s = JSON.parse(localStorage.getItem(K_SUM) || "{}");
@@ -53,7 +45,6 @@ var AsterStore = (function () {
 
   var SET = readSet();
   var HIST = readHist();
-  var MEM = readMem();
   var SUM = readSum();
 
   function saveSet() {
@@ -61,9 +52,6 @@ var AsterStore = (function () {
   }
   function saveHist() {
     try { localStorage.setItem(K_HIST, JSON.stringify(HIST)); } catch (e) {}
-  }
-  function saveMem() {
-    try { localStorage.setItem(K_MEM, JSON.stringify(MEM)); } catch (e) {}
   }
   function saveSum() {
     try { localStorage.setItem(K_SUM, JSON.stringify(SUM)); } catch (e) {}
@@ -76,5 +64,5 @@ var AsterStore = (function () {
     saveSum();
   }
 
-  return { SET: SET, HIST: HIST, MEM: MEM, SUM: SUM, saveSet: saveSet, saveHist: saveHist, saveMem: saveMem, saveSum: saveSum, clearHist: clearHist };
+  return { SET: SET, HIST: HIST, SUM: SUM, saveSet: saveSet, saveHist: saveHist, saveSum: saveSum, clearHist: clearHist };
 })();
