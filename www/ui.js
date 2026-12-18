@@ -181,8 +181,23 @@
   sendBtn.addEventListener("pointerdown", function (e) { e.preventDefault(); });
   sendBtn.addEventListener("click", send);
   ta.addEventListener("input", grow);
+  function fitViewport() {
+    var h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+    document.documentElement.style.height = h + "px";
+    document.body.style.height = h + "px";
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", fitViewport);
+    window.visualViewport.addEventListener("scroll", fitViewport);
+  }
+  window.addEventListener("resize", fitViewport);
+  window.addEventListener("orientationchange", function () { setTimeout(fitViewport, 250); });
   ta.addEventListener("focus", function () {
-    setTimeout(function () { window.scrollTo(0, 0); cl.scrollTop = cl.scrollHeight; }, 300);
+    setTimeout(function () { fitViewport(); cl.scrollTop = cl.scrollHeight; }, 300);
+    setTimeout(function () { fitViewport(); cl.scrollTop = cl.scrollHeight; }, 700);
   });
   ta.addEventListener("keydown", function (e) {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -300,6 +315,7 @@
   $("delMe").addEventListener("click", function () { SET.avMe = ""; AsterStore.saveSet(); refreshPv(); draw(); });
   $("delHe").addEventListener("click", function () { SET.avHe = ""; AsterStore.saveSet(); refreshPv(); draw(); });
 
+  fitViewport();
   /* 启动 */
   if (!SET.key && location.search.indexOf("demo") < 0) setTimeout(openSettings, 300);
   if (location.search.indexOf("demo") >= 0 && !HIST.length) {
