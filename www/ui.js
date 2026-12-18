@@ -201,9 +201,8 @@
   }
 
   function pickAvatar(cb) {
-    var inp = document.createElement("input");
-    inp.type = "file";
-    inp.accept = "image/*";
+    var inp = $("avFile");
+    inp.value = "";
     inp.onchange = function () {
       var f = inp.files && inp.files[0];
       if (!f) return;
