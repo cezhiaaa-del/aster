@@ -375,12 +375,38 @@ textarea,input{ -webkit-user-select:text;user-select:text;-webkit-touch-callout:
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* 记忆库 */
-.memadd{display:flex;gap:8px;align-items:center}
-.memadd input{flex:1;min-width:0;border:0;border-bottom:1px solid var(--line);background:transparent;font:inherit;font-size:14px;color:var(--ink);padding:8px 2px;outline:none}
-.memadd input:focus{border-color:var(--gold)}
-.memadd input::placeholder{color:var(--ink-3)}
-#extractMem{margin-bottom:4px}
-.memitem{display:flex;align-items:center;gap:8px;padding:11px 2px;border-bottom:1px solid var(--line)}
-.memtext{flex:1;min-width:0;font-size:14px;color:var(--ink);line-height:1.5;word-break:break-word}
-.memitem .pin.on{color:var(--gold);border-color:var(--gold)}
+.memsearch{margin-bottom:10px}
+.memsearch input{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;font:inherit;font-size:14px;color:var(--ink);padding:9px 2px;outline:none}
+.memsearch input:focus{border-color:var(--gold)}
+.memsearch input::placeholder{color:var(--ink-3)}
+
+.memstats{font-size:11px;letter-spacing:.06em;color:var(--ink-3);margin-bottom:10px;font-variant-numeric:tabular-nums}
+
+.memchips{display:flex;gap:7px;overflow-x:auto;padding-bottom:10px;margin-bottom:4px;-webkit-overflow-scrolling:touch}
+.memchips::-webkit-scrollbar{display:none}
+.memchip{flex:none;padding:6px 13px;border-radius:15px;font:inherit;font-size:12px;color:var(--ink-2);background:var(--glass);border:1px solid var(--line);white-space:nowrap}
+.memchip.on{color:var(--ink);background:var(--glass-2);border-color:var(--gold)}
+
+.memcard{padding:13px 14px;margin-bottom:10px;border-radius:14px;background:var(--glass);border:1px solid var(--line-hi);box-shadow:var(--shadow)}
+.memcard.pinned{border-color:var(--gold)}
+.memcard-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.memcard-title{flex:1;min-width:0;font-size:14px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.memcard-flag{flex:none;font-size:10px;padding:2px 8px;border-radius:9px;letter-spacing:.08em}
+.memcard-flag.pending{color:#8B6D3F;background:rgba(163,138,92,.14)}
+.memcard-flag.confirmed{color:var(--gold);background:rgba(163,138,92,.14)}
+.memcard-flag.pinflag{color:var(--accent);background:rgba(71,96,110,.12)}
+.memcard-content{font-size:13.5px;line-height:1.6;color:var(--ink-2);word-break:break-word;margin-bottom:8px}
+.memcard-meta{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.memcard-tag{font-size:10px;padding:2px 8px;border-radius:9px;color:var(--ink-3);background:rgba(43,60,70,.06);letter-spacing:.04em}
+.memcard-actions{display:flex;gap:8px;justify-content:flex-end}
+.memcard-actions .mini{padding:5px 11px;font-size:12px}
+
+.memactions{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
+.memactions .mini{flex:1;text-align:center}
+
+.memform{margin-top:14px;padding:16px 16px 4px;border-radius:14px;background:var(--glass);border:1px solid var(--line-hi)}
+.memform .field{margin-bottom:16px}
+.memform-btns{display:flex;gap:10px;justify-content:flex-end;padding-bottom:12px}
+
 .memempty{margin-top:10px;padding:14px 16px;border-radius:12px;background:var(--glass);border:1px solid var(--line-hi);color:var(--ink-3);font-size:13px;line-height:1.7}
+.mini.danger{color:#8B4A45}

@@ -157,16 +157,52 @@
     </div>
 
     <div class="pane hidden" id="paneMem">
-      <div class="field">
-        <span class="lb">手动添加记忆</span>
-        <div class="memadd">
-          <input id="fMem" placeholder="比如：我叫小明，喜欢猫">
-          <button class="mini" id="addMem">添加</button>
+      <div class="memsearch">
+        <input id="memSearch" placeholder="搜索记忆…">
+      </div>
+      <div class="memstats" id="memStats"></div>
+      <div class="memchips" id="memChips"></div>
+      <div id="memList"></div>
+      <div class="memactions" id="memactions">
+        <button class="mini" id="memNew">新建</button>
+        <button class="mini" id="extractMem">提取</button>
+        <button class="mini" id="memExport">导出</button>
+        <button class="mini" id="memImport">导入</button>
+      </div>
+      <div id="memForm" class="memform hidden">
+        <div class="field">
+          <span class="lb">标题</span>
+          <input id="fTitle" placeholder="简短标题">
+        </div>
+        <div class="field">
+          <span class="lb">内容</span>
+          <textarea id="fContent" rows="3" placeholder="记忆内容"></textarea>
+        </div>
+        <div class="field">
+          <span class="lb">分类</span>
+          <select id="fCategory"></select>
+        </div>
+        <div class="field">
+          <span class="lb">状态</span>
+          <select id="fStatus"><option value="confirmed">已确认</option><option value="pending">待确认</option></select>
+        </div>
+        <div class="field">
+          <span class="lb">标签（逗号分隔）</span>
+          <input id="fTags" placeholder="比如：工作, 爱好">
+        </div>
+        <div class="field">
+          <span class="lb">来源 / 备注（可选）</span>
+          <input id="fSource" placeholder="比如：手动记录的设定">
+        </div>
+        <div class="field swfield">
+          <span class="lb">固定</span>
+          <label class="switch"><input type="checkbox" id="fPinned"><i></i></label>
+        </div>
+        <div class="memform-btns">
+          <button class="mini ghost2" id="memCancel">取消</button>
+          <button class="mini" id="memSave">保存</button>
         </div>
       </div>
-      <button class="mini" id="extractMem">从最近对话提取记忆</button>
-      <div class="grp">已记住 <span id="memCount">0</span> 条</div>
-      <div id="memList"></div>
     </div>
 
     <div class="pane hidden" id="paneVoice">
@@ -186,7 +222,9 @@
 <div id="msgMenu" class="msg-menu hidden"></div>
 
 <input type="file" id="avFile" accept="image/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">
+<input type="file" id="memFile" accept="application/json,.json" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">
 <script src="store.js"></script>
+<script src="memdb.js"></script>
 <script src="api.js"></script>
 <script src="ui.js"></script>
 </body>
