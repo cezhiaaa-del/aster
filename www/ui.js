@@ -204,6 +204,28 @@
   }
 
   function pickAvatar(cb) {
+    var Cap = window.Capacitor;
+    if (Cap && Cap.Plugins && Cap.Plugins.Camera) {
+      Cap.Plugins.Camera.getPhoto({
+        quality: 85,
+        width: 320,
+        height: 320,
+        correctOrientation: true,
+        allowEditing: false,
+        resultType: "dataUrl",
+        source: "Photos"
+      }).then(function (p) {
+        if (p && p.dataUrl) cb(p.dataUrl);
+      }).catch(function (e) {
+        var m = String((e && e.message) || e || "");
+        if (!/cancel/i.test(m)) pickAvatarWeb(cb);
+      });
+      return;
+    }
+    pickAvatarWeb(cb);
+  }
+
+  function pickAvatarWeb(cb) {
     var inp = $("avFile");
     inp.value = "";
     inp.onchange = function () {
