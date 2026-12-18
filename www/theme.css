@@ -344,3 +344,32 @@ textarea,input{ -webkit-user-select:text;user-select:text;-webkit-touch-callout:
   from{opacity:0;transform:translateY(6px)}
   to{opacity:1;transform:translateY(0)}
 }
+
+/* 长按消息菜单 */
+.msg-menu{
+  position:fixed;z-index:60;
+  display:flex;gap:3px;padding:5px;
+  background:var(--glass-2);
+  border:1px solid var(--line-hi);
+  border-radius:12px;
+  box-shadow:var(--shadow);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+}
+.msg-menu.hidden{display:none}
+.msg-menu button{
+  border:0;background:none;font:inherit;font-size:13px;color:var(--ink);
+  padding:8px 15px;border-radius:8px;white-space:nowrap;
+}
+.msg-menu button:active{background:rgba(43,60,70,.08)}
+.msg-menu button.danger{color:#8B4A45}
+
+/* 轻提示 */
+#toast{
+  position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);
+  transform:translateX(-50%) translateY(8px);
+  padding:9px 18px;border-radius:18px;
+  background:rgba(37,49,58,.92);color:#fff;font-size:13px;letter-spacing:.04em;
+  opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;
+  z-index:70;max-width:80vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}

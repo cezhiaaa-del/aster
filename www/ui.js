@@ -5,7 +5,9 @@
   var $ = function (id) { return document.getElementById(id); };
   var cl = $("cl"), ta = $("ta"), sendBtn = $("send");
   var settings = $("settings");
+  var msgMenu = $("msgMenu");
   var busy = false;
+  var longTimer = null, longStart = null, toastTimer = null;
 
   function meName() { return (SET.me || "").trim() || "你"; }
   function heName() { return (SET.he || "").trim() || "对方"; }
@@ -85,7 +87,11 @@
   function draw() {
     if (!HIST.length) { showEmpty(); return; }
     cl.innerHTML = "";
-    for (var i = 0; i < HIST.length; i++) cl.appendChild(row(HIST[i]).el);
+    for (var i = 0; i < HIST.length; i++) {
+      var r = row(HIST[i]);
+      r.el.dataset.index = String(i);
+      cl.appendChild(r.el);
+    }
     cl.scrollTop = cl.scrollHeight;
   }
 
@@ -93,6 +99,7 @@
     var em = cl.querySelector(".empty");
     if (em) em.remove();
     var r = row(m);
+    r.el.dataset.index = String(HIST.length - 1);
     cl.appendChild(r.el);
     cl.scrollTop = cl.scrollHeight;
     return r;
@@ -149,8 +156,16 @@
     appendMsg(HIST[HIST.length - 1]);
     syncSend();
 
+    requestAI();
+  }
+
+  function requestAI() {
+    busy = true;
+    syncSend();
+
     var m = { role: "assistant", content: "", ts: Date.now() };
     var sr = appendMsg(m);
+    sr.el.id = "streamRow";
     sr.bubble.innerHTML = "<span class=\"typing\"><b></b><b></b><b></b></span>";
 
     var msgs = [{ role: "system", content: sysPrompt() }].concat(HIST.map(function (x) {
@@ -187,6 +202,100 @@
       syncSend();
     }).catch(fail);
   }
+
+  /* 长按消息菜单 */
+  function openMenu(index, x, y) {
+    var m = HIST[index];
+    var isLastAssistant = index === HIST.length - 1 && m.role === "assistant" && !m.err;
+    msgMenu.innerHTML = "";
+    menuBtn("复制", function () { copyText(m.content); });
+    if (isLastAssistant) menuBtn("重新生成", function () { regenerate(); });
+    menuBtn("删除", function () { removeMsg(index); }, true);
+    msgMenu.classList.remove("hidden");
+    var mw = msgMenu.offsetWidth, mh = msgMenu.offsetHeight;
+    var left = Math.max(8, Math.min(x - mw / 2, window.innerWidth - mw - 8));
+    var top = y - mh - 10;
+    if (top < 8) top = y + 12;
+    msgMenu.style.left = left + "px";
+    msgMenu.style.top = top + "px";
+  }
+  function menuBtn(label, fn, danger) {
+    var b = document.createElement("button");
+    b.textContent = label;
+    if (danger) b.className = "danger";
+    b.addEventListener("click", function () { closeMenu(); fn(); });
+    msgMenu.appendChild(b);
+  }
+  function closeMenu() { msgMenu.classList.add("hidden"); }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast("已复制"); })
+        .catch(function () { copyFallback(text); });
+    } else {
+      copyFallback(text);
+    }
+  }
+  function copyFallback(text) {
+    var t2 = document.createElement("textarea");
+    t2.value = text;
+    t2.setAttribute("readonly", "");
+    t2.style.position = "fixed";
+    t2.style.left = "-9999px";
+    document.body.appendChild(t2);
+    t2.select();
+    try { document.execCommand("copy"); toast("已复制"); } catch (e) { toast("复制失败"); }
+    document.body.removeChild(t2);
+  }
+  function toast(text) {
+    var t = document.getElementById("toast");
+    if (!t) {
+      t = document.createElement("div");
+      t.id = "toast";
+      document.body.appendChild(t);
+    }
+    t.textContent = text;
+    t.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 1400);
+  }
+  function removeMsg(index) {
+    HIST.splice(index, 1);
+    AsterStore.saveHist();
+    draw();
+  }
+  function regenerate() {
+    if (busy) return;
+    while (HIST.length && HIST[HIST.length - 1].role === "assistant") HIST.pop();
+    AsterStore.saveHist();
+    draw();
+    requestAI();
+  }
+  function cancelLong() {
+    if (longTimer) { clearTimeout(longTimer); longTimer = null; }
+  }
+  cl.addEventListener("pointerdown", function (e) {
+    var t = e.target;
+    var rowEl = t && t.closest ? t.closest(".row") : null;
+    if (!rowEl || rowEl.id === "streamRow") return;
+    var idx = parseInt(rowEl.getAttribute("data-index"), 10);
+    if (isNaN(idx) || !HIST[idx]) return;
+    longStart = { x: e.clientX, y: e.clientY };
+    longTimer = setTimeout(function () {
+      longTimer = null;
+      openMenu(idx, longStart.x, longStart.y);
+    }, 480);
+  });
+  window.addEventListener("pointermove", function (e) {
+    if (!longTimer || !longStart) return;
+    var dx = e.clientX - longStart.x, dy = e.clientY - longStart.y;
+    if (dx * dx + dy * dy > 144) cancelLong();
+  });
+  window.addEventListener("pointerup", cancelLong);
+  window.addEventListener("pointercancel", cancelLong);
+  document.addEventListener("pointerdown", function (e) {
+    if (msgMenu.classList.contains("hidden")) return;
+    if (!msgMenu.contains(e.target)) closeMenu();
+  });
 
   sendBtn.addEventListener("pointerdown", function (e) { e.preventDefault(); });
   sendBtn.addEventListener("click", send);
