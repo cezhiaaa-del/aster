@@ -309,3 +309,38 @@ textarea,input{ -webkit-user-select:text;user-select:text;-webkit-touch-callout:
   color:var(--ink-2);font-size:13px;line-height:1.8;
 }
 .note p{margin:0}
+
+/* 开屏 */
+#splash{
+  position:fixed;inset:0;z-index:100;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:28px;background:#f6f4f1;
+}
+#splash .sp-dot{
+  width:11px;height:11px;border-radius:50%;
+  background:var(--gold);opacity:0;
+}
+#splash .sp-brand{text-align:center}
+#splash .sp-title{
+  margin:0;font-family:var(--serif);font-weight:500;
+  font-size:30px;letter-spacing:.2em;color:var(--ink);opacity:0;
+}
+#splash .sp-title::after{
+  content:"";display:block;height:1px;width:34px;margin:11px auto 0;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+#splash .sp-sub{
+  margin-top:8px;font-size:10px;letter-spacing:.4em;color:var(--gold);opacity:0;
+}
+#splash.go .sp-dot{animation:spBreathe 2.2s ease-in-out infinite}
+#splash.go .sp-title{animation:spIn .9s ease .15s forwards}
+#splash.go .sp-sub{animation:spIn .9s ease .45s forwards}
+#splash.out{opacity:0;transition:opacity .5s ease}
+@keyframes spBreathe{
+  0%,100%{opacity:.3;transform:scale(.85);box-shadow:0 0 0 0 rgba(163,138,92,.28)}
+  50%{opacity:1;transform:scale(1.2);box-shadow:0 0 0 16px rgba(163,138,92,0)}
+}
+@keyframes spIn{
+  from{opacity:0;transform:translateY(6px)}
+  to{opacity:1;transform:translateY(0)}
+}

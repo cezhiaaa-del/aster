@@ -41,6 +41,41 @@ jobs:
       - name: Generate Android icons
         run: npx --yes @capacitor/assets@3 generate --android
       - run: npx cap sync android
+      - name: Neutralize native splash icon
+        run: |
+          python3 - <<'PY'
+          import os, re
+          res = 'android/app/src/main/res'
+          os.makedirs(res + '/drawable', exist_ok=True)
+          os.makedirs(res + '/values', exist_ok=True)
+          open(res + '/drawable/splash_blank.xml', 'w', encoding='utf-8').write(
+              '<shape xmlns:android="http://schemas.android.com/apk/res/android">'
+              '<size android:width="1dp" android:height="1dp"/>'
+              '<solid android:color="@android:color/transparent"/>'
+              '</shape>')
+          open(res + '/drawable/splash.xml', 'w', encoding='utf-8').write(
+              '<shape xmlns:android="http://schemas.android.com/apk/res/android">'
+              '<solid android:color="#f6f4f1"/>'
+              '</shape>')
+          cp = res + '/values/colors.xml'
+          c = open(cp, encoding='utf-8').read() if os.path.exists(cp) else '<resources></resources>'
+          if 'name="splash_bg"' not in c:
+              c = c.replace('</resources>', '    <color name="splash_bg">#f6f4f1</color>\n</resources>')
+          open(cp, 'w', encoding='utf-8').write(c)
+          sp = res + '/values/styles.xml'
+          s = open(sp, encoding='utf-8').read()
+          block = ('<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">\n'
+                   '        <item name="windowSplashScreenBackground">@color/splash_bg</item>\n'
+                   '        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>\n'
+                   '        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>\n'
+                   '        <item name="android:background">@drawable/splash</item>\n'
+                   '    </style>')
+          s2, n = re.subn(r'<style name="AppTheme\.NoActionBarLaunch"[\s\S]*?</style>', block, s)
+          if n == 0:
+              s2 = s.replace('</resources>', '    ' + block + '\n</resources>')
+          open(sp, 'w', encoding='utf-8').write(s2)
+          print('native splash: flat #f6f4f1, icon hidden')
+          PY
       - name: Pin debug keystore
         run: |
           cp ci/pinned-debug.keystore android/app/pinned-debug.keystore

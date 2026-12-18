@@ -364,6 +364,24 @@
   $("delHe").addEventListener("click", function () { SET.avHe = ""; AsterStore.saveSet(); refreshPv(); draw(); });
 
   fitViewport();
+  /* 开屏动画 */
+  var splash = document.getElementById("splash");
+  var CapSplash = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SplashScreen;
+  if (CapSplash) {
+    try {
+      var sh = CapSplash.hide();
+      if (sh && sh.catch) sh.catch(function () {});
+    } catch (e) {}
+  }
+  if (splash) {
+    splash.classList.add("go");
+    setTimeout(function () {
+      splash.classList.add("out");
+      setTimeout(function () {
+        if (splash.parentNode) splash.parentNode.removeChild(splash);
+      }, 520);
+    }, 1800);
+  }
   /* 启动 */
   if (!SET.key && location.search.indexOf("demo") < 0) setTimeout(openSettings, 300);
   if (location.search.indexOf("demo") >= 0 && !HIST.length) {
