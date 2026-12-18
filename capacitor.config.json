@@ -1,0 +1,10 @@
+{
+  "appId": "com.aster.app",
+  "appName": "Aster",
+  "webDir": "www",
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}

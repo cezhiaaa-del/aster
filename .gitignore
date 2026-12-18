@@ -1,0 +1,5 @@
+node_modules/
+android/
+.ghtoken
+*.apk
+__pycache__/
