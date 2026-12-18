@@ -503,27 +503,37 @@
   }
 
   function normalizeMem(o, now) {
+    if (typeof o === "string") o = { content: o };
     if (!o || typeof o !== "object") return null;
-    var text = String(o.content || o.text || "").trim();
+    var text = String(o.content || o.text || o.body || o.value || "").trim();
+    if (!text) text = String(o.title || "").trim();
     if (!text) return null;
+    var titleText = String(o.title || "").trim();
+    if (!titleText && text) titleText = text.slice(0, 15);
     return {
       id: o.id || ("m" + now + Math.random().toString(36).slice(2, 6)),
-      title: String(o.title || text.slice(0, 15)).trim() || "记忆",
+      title: titleText || "记忆",
       content: text,
       category: CATEGORIES.indexOf(o.category) >= 0 ? o.category : "其他",
       status: o.status === "pending" ? "pending" : "confirmed",
       tags: Array.isArray(o.tags) ? o.tags.map(function (t) { return String(t); }) : [],
       source: o.source || "import",
       pinned: !!o.pinned,
-      createdAt: o.createdAt || now,
-      updatedAt: o.updatedAt || now
+      createdAt: o.createdAt || o.created || now,
+      updatedAt: o.updatedAt || o.updated || o.created || now
     };
   }
 
   function importMem(jsonText) {
     var data;
     try { data = JSON.parse(jsonText); } catch (e) { toast("JSON 解析失败"); return; }
-    if (!Array.isArray(data)) { toast("格式不对：应为数组"); return; }
+    if (!Array.isArray(data)) {
+      if (data && Array.isArray(data.records)) data = data.records;
+      else if (data && Array.isArray(data.memories)) data = data.memories;
+      else if (data && Array.isArray(data.data)) data = data.data;
+      else if (data && Array.isArray(data.items)) data = data.items;
+      else { toast("格式不对：没找到记忆数组"); return; }
+    }
     var now = Date.now();
     var list = [];
     for (var i = 0; i < data.length; i++) {
