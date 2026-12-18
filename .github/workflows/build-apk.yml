@@ -46,8 +46,11 @@ jobs:
           python3 - <<'PY'
           import os, re
           res = 'android/app/src/main/res'
+          import glob
           os.makedirs(res + '/drawable', exist_ok=True)
           os.makedirs(res + '/values', exist_ok=True)
+          for f in glob.glob(res + '/drawable*/splash.*'):
+              os.remove(f)
           open(res + '/drawable/splash_blank.xml', 'w', encoding='utf-8').write(
               '<shape xmlns:android="http://schemas.android.com/apk/res/android">'
               '<size android:width="1dp" android:height="1dp"/>'
