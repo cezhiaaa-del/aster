@@ -125,32 +125,6 @@ class _SettingsPageState extends State<SettingsPage> {
     widget.onChanged?.call();
   }
 
-  Future<void> _clearHist() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: kBgA,
-        title: const Text('清空聊天', style: TextStyle(fontSize: 16, color: kInk)),
-        content: const Text('确定清空所有聊天记录吗？', style: TextStyle(fontSize: 14, color: kInk2)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('取消', style: TextStyle(color: kInk3)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('清空', style: TextStyle(color: kDanger)),
-          ),
-        ],
-      ),
-    );
-    if (ok == true) {
-      await AsterStore.i.clearHist();
-      _refresh();
-      if (mounted) asterToast(context, '已清空聊天记录');
-    }
-  }
-
   /* ---------------- 头像 ---------------- */
 
   Future<void> _pickAvatar(bool mine) async {
@@ -541,19 +515,8 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _bottomBar() {
-    if (_pane == 'Voice' || _pane == 'Mem') return const SizedBox.shrink();
-    if (_pane == 'Root') {
-      return Padding(
-        padding: EdgeInsets.fromLTRB(24, 12, 24, 18 + MediaQuery.of(context).padding.bottom * 0.2),
-        child: Row(
-          children: [
-            TextButton(
-              onPressed: _clearHist,
-              child: const Text('清空聊天', style: TextStyle(fontSize: 13, color: kInk3)),
-            ),
-          ],
-        ),
-      );
+    if (_pane == 'Voice' || _pane == 'Mem' || _pane == 'Root') {
+      return const SizedBox.shrink();
     }
     return Padding(
       padding: EdgeInsets.fromLTRB(24, 12, 24, 18 + MediaQuery.of(context).padding.bottom * 0.2),

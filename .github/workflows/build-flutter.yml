@@ -31,7 +31,9 @@ jobs:
           cp flutter_app/pubspec.yaml flutter_build/pubspec.yaml
           rm -rf flutter_build/lib
           cp -r flutter_app/lib flutter_build/lib
+          cp -r assets flutter_build/app_assets
           cp ci/pinned-debug.keystore flutter_build/android/app/pinned-debug.keystore || true
+          pip install pillow --quiet
           python3 flutter_app/tools/patch_build.py flutter_build
           echo '--- applicationId / signing ---'
           grep -n 'applicationId\|namespace\|pinned-debug' flutter_build/android/app/build.gradle.kts || true
