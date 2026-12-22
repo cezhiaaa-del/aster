@@ -165,15 +165,26 @@ class _SettingsPageState extends State<SettingsPage> {
       final d = await getApplicationDocumentsDirectory();
       final avDir = Directory('${d.path}/aster/avatars');
       if (!await avDir.exists()) await avDir.create(recursive: true);
-      final dst = '${avDir.path}/${mine ? 'me' : 'he'}.jpg';
+      // 每次换头像都用新文件名，避免 Flutter 的 FileImage 缓存旧图
+      final stamp = DateTime.now().millisecondsSinceEpoch;
+      final dst = '${avDir.path}/${mine ? 'me' : 'he'}_$stamp.jpg';
       await File(p.path).copy(dst);
       final s = AsterStore.i.set;
+      final old = mine ? s.avMe : s.avHe;
       if (mine) {
         s.avMe = dst;
       } else {
         s.avHe = dst;
       }
       await AsterStore.i.saveSet();
+      if (old.isNotEmpty && old != dst) {
+        try {
+          await FileImage(File(old)).evict();
+        } catch (_) {}
+        try {
+          await File(old).delete();
+        } catch (_) {}
+      }
       _refresh();
     } catch (_) {
       if (mounted) asterToast(context, '选图失败');

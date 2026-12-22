@@ -439,6 +439,31 @@ class _ChatPageState extends State<ChatPage> {
             ],
           ),
           const Spacer(),
+          if (AsterStore.i.hist.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(right: 10),
+              child: GestureDetector(
+                onTap: _clearChatConfirm,
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: kGlass,
+                    border: Border.all(color: kLineHi),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x143E5460),
+                        blurRadius: 18,
+                        offset: Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(Icons.delete_sweep_outlined,
+                      size: 19, color: kInk2),
+                ),
+              ),
+            ),
           GestureDetector(
             onTap: _openSettings,
             child: Container(
@@ -462,6 +487,33 @@ class _ChatPageState extends State<ChatPage> {
         ],
       ),
     );
+  }
+
+  Future<void> _clearChatConfirm() async {
+    if (_busy) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: kBgA,
+        title: const Text('清空聊天', style: TextStyle(fontSize: 16, color: kInk)),
+        content: const Text('确定清空所有聊天记录吗？', style: TextStyle(fontSize: 14, color: kInk2)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('取消', style: TextStyle(color: kInk3)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('清空', style: TextStyle(color: kDanger)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await AsterStore.i.clearHist();
+    if (!mounted) return;
+    setState(() {});
+    asterToast(context, '已清空聊天记录');
   }
 
   Widget _empty() {
