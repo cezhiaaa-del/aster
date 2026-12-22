@@ -40,7 +40,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   String _memFilter = '全部';
   String _memQuery = '';
-  bool _showMemForm = false;
+  bool _memFormOpen = false;
   String? _editingId;
   String _fCategory = '其他';
   String _fStatus = 'confirmed';
@@ -216,7 +216,7 @@ class _SettingsPageState extends State<SettingsPage> {
         : '其他';
     _fStatus = (m != null && m.status == 'pending') ? 'pending' : 'confirmed';
     _fPinned = m?.pinned ?? false;
-    setState(() => _showMemForm = true);
+    setState(() => _memFormOpen = true);
   }
 
   Future<void> _saveMemForm() async {
@@ -271,7 +271,7 @@ class _SettingsPageState extends State<SettingsPage> {
     await st.saveMems();
     if (!mounted) return;
     setState(() {
-      _showMemForm = false;
+      _memFormOpen = false;
       _editingId = null;
       _pane = 'Mem';
     });
@@ -890,7 +890,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _paneMem() {
-    if (_showMemForm) return _memForm();
+    if (_memFormOpen) return _memForm();
     final all = AsterStore.i.mems;
     var confirmed = 0;
     var pending = 0;
@@ -1173,7 +1173,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   child: _miniBtn(
                     '取消',
                     () => setState(() {
-                      _showMemForm = false;
+                      _memFormOpen = false;
                       _editingId = null;
                     }),
                     ghost: true,
