@@ -13,7 +13,8 @@ for p in cands:
     eq = ' = ' if kts else ' '
     s = open(p, encoding='utf-8').read()
     s = re.sub(r'applicationId\s*=?\s*"[^"]*"', 'applicationId%s"%s"' % (eq, APP_ID), s)
-    s = re.sub(r'namespace\s*=?\s*"[^"]*"', 'namespace%s"%s"' % (eq, APP_ID), s)
+    # 注意：namespace 保持 flutter create 生成的 com.aster.aster，
+    # 这样 AndroidManifest 里的 ".MainActivity" 才能解析到 com.aster.aster.MainActivity。
     if 'pinned-debug.keystore' not in s:
         if kts:
             block = '''
